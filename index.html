@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f1117" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Пары ПГНИУ" />
+  <title>Пары &amp; Скипы — ПГНИУ ЕТИС</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #181b24;
+      --surface-2: #222634;
+      --border: #2e3446;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --accent: #6366f1;
+
+      --lec-bg: rgba(239, 68, 68, 0.16);
+      --lec-text: #f87171;
+      --lec-border: rgba(239, 68, 68, 0.45);
+
+      --prac-bg: rgba(59, 130, 246, 0.16);
+      --prac-text: #60a5fa;
+      --prac-border: rgba(59, 130, 246, 0.45);
+
+      --lab-bg: rgba(16, 185, 129, 0.16);
+      --lab-text: #34d399;
+      --lab-border: rgba(16, 185, 129, 0.45);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+      line-height: 1.4;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 17, 23, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    header h1 { margin: 0; font-size: 17px; font-weight: 700; }
+    .sync-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: #a5b4fc;
+      font-size: 12px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+
+    .container { max-width: 640px; margin: 0 auto; padding: 14px 16px; }
+
+    .week-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 6px 10px;
+      margin-bottom: 10px;
+    }
+    .week-nav button {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .week-label { font-size: 13px; font-weight: 600; color: var(--text); }
+
+    .days-bar {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+    .day-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 7px 2px;
+      border-radius: 11px;
+      cursor: pointer;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+    .day-btn .d-name { font-size: 12px; font-weight: 700; }
+    .day-btn .d-date { font-size: 10px; opacity: 0.85; }
+    .day-btn.active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .day-btn.today { border-color: #818cf8; }
+
+    .alarm-card {
+      background: linear-gradient(135deg, #1e2235 0%, #171a26 100%);
+      border: 1px solid #313852;
+      border-radius: 16px;
+      padding: 13px 15px;
+      margin-bottom: 12px;
+    }
+    .alarm-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .alarm-title {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .alarm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .alarm-box {
+      background: rgba(0, 0, 0, 0.28);
+      border-radius: 12px;
+      padding: 9px 12px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .alarm-label { font-size: 11px; color: var(--muted); }
+    .alarm-time { font-size: 23px; font-weight: 800; color: #fff; margin-top: 1px; }
+    .alarm-sub { font-size: 11px; color: #a5b4fc; margin-top: 7px; }
+
+    .pair-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .pair-card.skipped {
+      opacity: 0.56;
+      border-style: dashed;
+      background: #13151d;
+    }
+    .pair-card.skipped .pair-subject { text-decoration: line-through; color: var(--muted); }
+    .pair-header { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pair-num-time { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .break-pill { font-size: 11px; color: var(--muted); text-align: center; margin: -4px 0 8px; opacity: 0.8; }
+    .pair-subject { font-size: 16px; font-weight: 700; margin: 6px 0 4px; }
+    .pair-loc { font-size: 12px; color: #9ca3af; margin-bottom: 6px; }
+
+    .tag {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .tag-lecture { background: var(--lec-bg); color: var(--lec-text); border: 1px solid var(--lec-border); }
+    .tag-practice { background: var(--prac-bg); color: var(--prac-text); border: 1px solid var(--prac-border); }
+    .tag-lab { background: var(--lab-bg); color: var(--lab-text); border: 1px solid var(--lab-border); }
+
+    .pair-meta {
+      font-size: 13px;
+      color: #d1d5db;
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: var(--surface-2);
+      padding: 8px 10px;
+      border-radius: 10px;
+    }
+    .pair-meta span b { color: var(--muted); font-weight: 600; }
+
+    .pair-actions { display: flex; gap: 8px; margin-top: 10px; }
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-skip { flex: 1; }
+    .btn-skip.is-skipped { background: rgba(239, 68, 68, 0.18); border-color: var(--lec-border); color: var(--lec-text); }
+    .btn-danger { background: rgba(239,68,68,0.15); border-color: var(--lec-border); color: var(--lec-text); }
+    .btn-success { background: rgba(16,185,129,0.18); border-color: var(--lab-border); color: var(--lab-text); }
+    .btn-full { width: 100%; padding: 12px; font-size: 14px; }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(24, 27, 36, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      z-index: 30;
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 6px 2px;
+      cursor: pointer;
+    }
+    .nav-item.active { color: #818cf8; }
+    .nav-icon { font-size: 18px; }
+
+    .subject-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 12px 0; }
+    .stat-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
+    .stat-box .num { font-size: 20px; font-weight: 800; margin-top: 2px; }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); }
+
+    .file-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .file-ext {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #2f364a;
+      color: #c7d2fe;
+      min-width: 48px;
+      text-align: center;
+    }
+    .file-info { flex: 1; min-width: 0; }
+    .file-name { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .file-size { font-size: 11px; color: var(--muted); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.72);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 640px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 18px 16px 28px;
+    }
+    .modal h3 { margin: 0 0 14px 0; font-size: 17px; }
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select, textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+Используйте код с осторожностью.
+}
+textarea { min-height: 70px; resize: vertical; }
+.type-selector { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.type-opt {
+padding: 10px 6px;
+border-radius: 10px;
+text-align: center;
+font-size: 12px;
+font-weight: 700;
+cursor: pointer;
+border: 2px solid transparent;
+opacity: 0.65;
+}
+.type-opt.selected { opacity: 1; transform: scale(1.02); }
+.type-opt[data-type="lecture"] { background: var(--lec-bg); color: var(--lec-text); border-color: var(--lec-border); }
+.type-opt[data-type="practice"] { background: var(--prac-bg); color: var(--prac-text); border-color: var(--prac-border); }
+.type-opt[data-type="lab"] { background: var(--lab-bg); color: var(--lab-text); border-color: var(--lab-border); }
+.empty-state { text-align: center; padding: 28px 16px; color: var(--muted); font-size: 14px; }
+
+
+🎓 Пары & Скипы
+🔄 ЕТИС iCal
+←
+Неделя
+Сегодня
+→
++ Добавить пару
+Скипнуть день
+Мои предметы
++ Предмет
+← Назад к предметам
+
+
+📂 Материалы и лекции
+📎 Загрузить файлы (DOCX, PNG, GIF...)
+📝 Конспект
+Пропущенные пары и долги
+Интеграция с ЕТИС ПГНИУ
+Ссылка на расписание (iCalendar URL)
+🔄 Загрузить по ссылке
+📂 Загрузить .ics файл
+При обновлении твои заметки, домашки и пропуски сохраняются.
+
+Звонки (ПГНИУ) и будильник
+
+Старт 1-й пары (зафиксировано)
+За сколько минут до выхода нужно проснуться (сборы)
+Сколько минут занимает дорога до колледжа
+Резервная копия данных (JSON):
+
+Экспорт кода
+Импорт кода
+
+📅
+Расписание
+
+
+📚
+Предметы
+
+
+🚫
+Пропуски
+
+
+⚙️
+Настройки
+
+Пара
+Номер пары (звонки ПГНИУ от 08:00)
+1 пара (08:00 – 09:35)
+2 пара (09:45 – 11:20)
+3 пара (11:30 – 13:05)
+4 пара (13:30 – 15:05)
+5 пара (15:15 – 16:50)
+6 пара (17:00 – 18:35)
+
+Предмет
+Тип занятия (строго по цветам)
+🔴 Лекция
+🔵 Практика
+🟢 Лабораторная
+
+
+Аудитория и преподаватель
+Номер лекции / занятия и тема
+Домашнее задание
+Что нужно отработать (если пропускаешь)
+Сохранить
+Отмена
+
+
+Новый текстовый конспект
+Заголовок лекции / шпаргалки
+Текст материала
+Сохранить
+Отмена
+
+
+Просмотр
+
+Закрыть
+
+const manifestObj = {
+name: "Пары & Скипы ПГНИУ",
+short_name: "Пары",
+start_url: ".",
+display: "standalone",
+background_color: "#0f1117",
+theme_color: "#0f1117",
+icons: [{
+src: "data:image/svg+xml,🎓",
+sizes: "192x192",
+type: "image/svg+xml"
+}]
+};
+const manifestLink = document.createElement('link');
+manifestLink.rel = 'manifest';
+manifestLink.href = URL.createObjectURL(new Blob([JSON.stringify(manifestObj)], { type: 'application/json' }));
+document.head.appendChild(manifestLink);
+const PSU_BELLS = {
+1: { start: '08:00', end: '09:35', startMins: 8 * 60, endMins: 9 * 60 + 35 },
+2: { start: '09:45', end: '11:20', startMins: 9 * 60 + 45, endMins: 11 * 60 + 20 },
+3: { start: '11:30', end: '13:05', startMins: 11 * 60 + 30, endMins: 13 * 60 + 5 },
+4: { start: '13:30', end: '15:05', startMins: 13 * 60 + 30, endMins: 15 * 60 + 5 },
+5: { start: '15:15', end: '16:50', startMins: 15 * 60 + 15, endMins: 16 * 60 + 50 },
+6: { start: '17:00', end: '18:35', startMins: 17 * 60, endMins: 18 * 60 + 35 }
+};
+function detectPairNumber(startTimeStr) {
+const [h, m] = startTimeStr.split(':').map(Number);
+const mins = h * 60 + m;
+let best = 1, minDiff = 9999;
+for (const [num, b] of Object.entries(PSU_BELLS)) {
+const diff = Math.abs(b.startMins - mins);
+if (diff < minDiff) { minDiff = diff; best = Number(num); }
+}
+return best;
+}
+function formatMins(totalMins) {
+const n = ((totalMins % 1440) + 1440) % 1440;
+return ${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')};
+}
+const DAYS_SHORT = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+function toDateStr(d) {
+return ${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')};
+}
+function getMonday(dateObj) {
+const d = new Date(dateObj);
+const day = d.getDay();
+const diff = d.getDate() - day + (day === 0 ? -6 : 1);
+d.setDate(diff);
+d.setHours(0, 0, 0, 0);
+return d;
+}
+let state = JSON.parse(localStorage.getItem('psu_tracker_v2')) || {
+selectedDate: toDateStr(new Date()),
+settings: {
+icalUrl: 'psu.ru',
+prepMins: 90,
+commuteMins: 30
+},
+subjects: [],
+pairs: []
+};
+let currentSubjectDetail = null;
+function saveState() {
+localStorage.setItem('psu_tracker_v2', JSON.stringify(state));
+}
+let db;
+const dbReq = indexedDB.open('CollegeFilesDB', 1);
+dbReq.onupgradeneeded = (e) => {
+db = e.target.result;
+if (!db.objectStoreNames.contains('files')) {
+const store = db.createObjectStore('files', { keyPath: 'id' });
+store.createIndex('subject', 'subject', { unique: false });
+}
+};
+dbReq.onsuccess = (e) => { db = e.target.result; };
+function parseAndMergeIcal(icsText) {
+const unfolded = icsText.replace(/\r?\n[ \t]/g, '');
+const lines = unfolded.split(/\r?\n/);
+const events = [];
+let cur = null;
+for (const line of lines) {
+if (line === 'BEGIN:VEVENT') {
+cur = {};
+} else if (line === 'END:VEVENT' && cur) {
+events.push(cur);
+cur = null;
+} else if (cur) {
+const colonIdx = line.indexOf(':');
+if (colonIdx === -1) continue;
+const rawKey = line.slice(0, colonIdx).split(';')[0];
+const val = line.slice(colonIdx + 1).replace(/\,/g, ',').replace(/\n/g, ' ').trim();
+cur[rawKey] = val;
+}
+}
+if (!events.length) {
+throw new Error('В файле не найдено занятий (VEVENT)');
+}
+const existingByUid = new Map();
+state.pairs.forEach(p => {
+if (p.uid) existingByUid.set(p.uid, p);
+});
+const manualPairs = state.pairs.filter(p => !p.uid);
+const importedPairs = [];
+const subjSet = new Set(state.subjects);
+for (const ev of events) {
+if (!ev.DTSTART || !ev.SUMMARY) continue;
+const m = ev.DTSTART.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})/);
+if (!m) continue;
+const dateStr = ${m[1]}-${m[2]}-${m[3]};
+const startStr = ${m[4]}:${m[5]};
+let endStr = '';
+if (ev.DTEND) {
+const me = ev.DTEND.match(/T(\d{2})(\d{2})/);
+if (me) endStr = ${me[1]}:${me[2]};
+}
+const pairNum = detectPairNumber(startStr);
+let rawSummary = ev.SUMMARY;
+let type = 'lecture';
+const typeMatch = rawSummary.match(/\((лек|практ|лаб)\)\s*$/i);
+if (typeMatch) {
+const t = typeMatch[1].toLowerCase();
+if (t === 'лек') type = 'lecture';
+else if (t === 'практ') type = 'practice';
+else if (t === 'лаб') type = 'lab';
+rawSummary = rawSummary.replace(/\((лек|практ|лаб)\)\s*$/i, '').trim();
+}
+subjSet.add(rawSummary);
+const locTeacher = [ev.LOCATION, ev.DESCRIPTION].filter(Boolean).join(' • ');
+const prev = ev.UID ? existingByUid.get(ev.UID) : null;
+importedPairs.push({
+id: prev ? prev.id : ('ical_' + (ev.UID || Math.random().toString(36).slice(2))),
+uid: ev.UID || null,
+date: dateStr,
+number: pairNum,
+customStart: startStr,
+customEnd: endStr || (PSU_BELLS[pairNum]?.end || ''),
+subject: rawSummary,
+type,
+location: locTeacher,
+topic: prev ? prev.topic : '',
+homework: prev ? prev.homework : '',
+makeUp: prev ? prev.makeUp : '',
+skipped: prev ? prev.skipped : false,
+workedOut: prev ? prev.workedOut : false
+});
+}
+state.subjects = Array.from(subjSet);
+state.pairs = [...manualPairs, ...importedPairs];
+saveState();
+return importedPairs.length;
+}
+async function syncFromIcalUrl() {
+const urlInput = document.getElementById('setIcalUrl');
+const url = (urlInput ? urlInput.value.trim() : '') || state.settings.icalUrl;
+if (!url) return alert('Вставь ссылку на iCal в настройках');
+state.settings.icalUrl = url;
+saveState();
+const btn = document.getElementById('headerSyncBtn');
+const statusEl = document.getElementById('syncStatusText');
+if (btn) btn.textContent = '⏳ Загрузка...';
+if (statusEl) statusEl.textContent = 'Подключаемся к ical.psu.ru...';
+const targets = [
+url,
+https://allorigins.win{encodeURIComponent(url)},
+https://corsproxy.io{encodeURIComponent(url)}
+];
+let loadedText = null;
+for (const target of targets) {
+try {
+const res = await fetch(target);
+if (res.ok) {
+const txt = await res.text();
+if (txt.includes('BEGIN:VCALENDAR')) {
+loadedText = txt;
+break;
+}
+}
+} catch (e) {}
+}
+if (btn) btn.textContent = '🔄 ЕТИС iCal';
+if (!loadedText) {
+if (statusEl) {
+statusEl.innerHTML = <span style="color:#f87171;">Браузер заблокировал прямой запрос к ical.psu.ru. Открой ссылку в браузере (скачается файл) и загрузи его кнопкой «📂 Загрузить .ics файл».</span>;
+}
+alert('Сервер ЕТИС закрыл прямой запрос из браузера. Перейди в Настройки -> «📂 Загрузить .ics файл» (предварительно открыв ссылку в новой вкладке браузера).');
+return;
+}
+try {
+const count = parseAndMergeIcal(loadedText);
+if (statusEl) statusEl.innerHTML = <span style="color:#34d399;">✅ Успешно загружено занятий: ${count}</span>;
+renderSchedule();
+alert(Расписание обновлено! Загружено пар: ${count});
+} catch (err) {
+alert('Ошибка разбора календаря: ' + err.message);
+}
+}
+function handleIcsFileUpload(event) {
+const file = event.target.files[0];
+if (!file) return;
+const reader = new FileReader();
+reader.onload = () => {
+try {
+const count = parseAndMergeIcal(reader.result);
+const statusEl = document.getElementById('syncStatusText');
+if (statusEl) statusEl.innerHTML = <span style="color:#34d399;">✅ Импортировано из файла: ${count} пар</span>;
+renderSchedule();
+alert(Готово! Загружено ${count} занятий из ЕТИС.);
+} catch (e) {
+alert('Не удалось прочитать .ics файл: ' + e.message);
+}
+};
+reader.readAsText(file);
+event.target.value = '';
+}
+function switchTab(tabName, btnEl) {
+document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+document.getElementById(tab-${tabName}).classList.add('active');
+document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+if (btnEl) btnEl.classList.add('active');
+if (tabName === 'schedule') renderSchedule();
+if (tabName === 'subjects') renderSubjectsOverview();
+if (tabName === 'skips') renderSkipsTab();
+if (tabName === 'settings') loadSettingsInputs();
+}
+function shiftWeek(deltaWeeks) {
+const cur = new Date(state.selectedDate + 'T00:00:00');
+cur.setDate(cur.getDate() + deltaWeeks * 7);
+state.selectedDate = toDateStr(cur);
+saveState();
+renderSchedule();
+}
+function goToday() {
+state.selectedDate = toDateStr(new Date());
+saveState();
+renderSchedule();
+}
+function renderSchedule() {
+const selObj = new Date(state.selectedDate + 'T00:00:00');
+const monday = getMonday(selObj);
+const saturday = new Date(monday);
+saturday.setDate(monday.getDate() + 5);
+const fmtShort = d => ${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')};
+document.getElementById('weekRangeLabel').textContent = ${fmtShort(monday)} – ${fmtShort(saturday)};
+const todayStr = toDateStr(new Date());
+const daysBar = document.getElementById('daysBar');
+let barHtml = '';
+for (let i = 0; i < 6; i++) {
+const d = new Date(monday);
+d.setDate(monday.getDate() + i);
+const dStr = toDateStr(d);
+barHtml += <button class="day-btn ${dStr === state.selectedDate ? 'active' : ''} ${dStr === todayStr ? 'today' : ''}" onclick="selectDate('${dStr}')"> <span class="d-name">${DAYS_SHORT[i]}</span> <span class="d-date">${fmtShort(d)}</span> </button>;
+}
+daysBar.innerHTML = barHtml;
+const dayPairs = state.pairs
+.filter(p => p.date === state.selectedDate)
+.sort((a, b) => a.number - b.number);
+const firstActive = dayPairs.find(p => !p.skipped);
+const alarmWidget = document.getElementById('alarmWidget');
+if (!dayPairs.length) {
+alarmWidget.innerHTML = <div class="alarm-title">Умный будильник (${fmtShort(selObj)})</div> <div style="font-size:15px; font-weight:700; margin-top:4px;">На этот день пар нет — можно спать!</div>;
+} else if (!firstActive) {
+alarmWidget.innerHTML = <div class="alarm-title">Умный будильник (${fmtShort(selObj)})</div> <div style="font-size:16px; font-weight:800; color:#34d399; margin-top:4px;">😴 Все пары вычеркнуты! Спи сколько влезет</div> <div class="alarm-sub">Список хвостов ждёт во вкладке «Пропуски»</div>;
+} else {
+const bell = PSU_BELLS[firstActive.number] || { startMins: 8 * 60, start: '08:00' };
+const leaveMins = bell.startMins - Number(state.settings.commuteMins);
+const wakeMins = leaveMins - Number(state.settings.prepMins);
+const wakeStr = formatMins(wakeMins);
+const leaveStr = formatMins(leaveMins);
+alarmWidget.innerHTML = <div class="alarm-top"> <span class="alarm-title">⏰ План на ${fmtShort(selObj)} (к ${firstActive.number}-й паре)</span> <button class="btn" style="padding:4px 8px; font-size:11px;" onclick="copyAlarm('${wakeStr}')">Копировать ${wakeStr}</button> </div> <div class="alarm-grid"> <div class="alarm-box"> <div class="alarm-label">Проснуться</div> <div class="alarm-time">${wakeStr}</div> </div> <div class="alarm-box"> <div class="alarm-label">Выйти из дома</div> <div class="alarm-time">${leaveStr}</div> </div> </div> <div class="alarm-sub">Первая пара: <b>${escapeHtml(firstActive.subject)}</b> в ${firstActive.customStart || bell.start}</div>;
+}
+const listEl = document.getElementById('pairsList');
+if (!dayPairs.length) {
+listEl.innerHTML = <div class="empty-state">На ${fmtShort(selObj)} занятий нет.<br>Нажми <b>«🔄 ЕТИС iCal»</b> вверху, чтобы подтянуть расписание.</div>;
+return;
+}
+const tagMap = {
+lecture: 'Лекция',
+practice: 'Практика',
+lab: 'Лабораторная'
+};
+listEl.innerHTML = dayPairs.map((p, idx) => {
+const b = PSU_BELLS[p.number] || { start: '08:00', end: '09:35', startMins: 480, endMins: 575 };
+const sTime = p.customStart || b.start;
+const eTime = p.customEnd || b.end;
+let breakHtml = '';
+if (idx < dayPairs.length - 1) {
+const nextB = PSU_BELLS[dayPairs[idx + 1].number];
+if (nextB) {
+const diff = nextB.startMins - b.endMins;
+if (diff > 0) {
+breakHtml = <div class="break-pill">☕ Перемена ${diff} мин. (${eTime} – ${nextB.start})</div>;
+}
+}
+}
+return <div class="pair-card ${p.skipped ? 'skipped' : ''}"> <div class="pair-header"> <div class="pair-num-time">${p.number} пара • ${sTime} – ${eTime}</div> ${tagMap[p.type]} </div> <div class="pair-subject">${escapeHtml(p.subject)}</div> ${p.location ?📍 ${escapeHtml(p.location)}` : ''}
+${(p.topic || p.homework || p.makeUp) ? <div class="pair-meta"> ${p.topic ?Тема: ${escapeHtml(p.topic)}: ''} ${p.homework ?ДЗ: ${escapeHtml(p.homework)}: ''} ${p.makeUp ?Отработка: ${escapeHtml(p.makeUp)}: ''} </div> : ''}
+${p.skipped ? '↩ Вернуть пару' : '✖ Пропустить (отдохнуть)'}
+
+✏️
+🗑
+
+
+${breakHtml}
+`;
+}).join('');
+}
+function selectDate(dStr) {
+state.selectedDate = dStr;
+saveState();
+renderSchedule();
+}
+function copyAlarm(timeStr) {
+navigator.clipboard?.writeText(timeStr);
+alert(Время будильника ${timeStr} скопировано!);
+}
+function toggleSkipPair(id) {
+const p = state.pairs.find(x => x.id === id);
+if (!p) return;
+p.skipped = !p.skipped;
+if (!p.skipped) p.workedOut = false;
+saveState();
+renderSchedule();
+}
+function skipWholeDay() {
+const dayPairs = state.pairs.filter(p => p.date === state.selectedDate);
+if (!dayPairs.length) return;
+dayPairs.forEach(p => p.skipped = true);
+saveState();
+renderSchedule();
+}
+function deletePair(id) {
+if (!confirm('Удалить эту пару?')) return;
+state.pairs = state.pairs.filter(p => p.id !== id);
+saveState();
+renderSchedule();
+}
+function openPairModal(id = null) {
+document.getElementById('subjectsDatalist').innerHTML = state.subjects.map(s => <option value="${escapeHtml(s)}">).join('');
+if (id) {
+const p = state.pairs.find(x => x.id === id);
+document.getElementById('pairModalTitle').textContent = 'Редактировать пару';
+document.getElementById('editPairId').value = p.id;
+document.getElementById('pairNumber').value = p.number;
+document.getElementById('pairSubject').value = p.subject;
+selectPairType(p.type);
+document.getElementById('pairLocation').value = p.location || '';
+document.getElementById('pairTopic').value = p.topic || '';
+document.getElementById('pairHomework').value = p.homework || '';
+document.getElementById('pairMakeUp').value = p.makeUp || '';
+} else {
+document.getElementById('pairModalTitle').textContent = 'Новая пара';
+document.getElementById('editPairId').value = '';
+const existing = state.pairs.filter(p => p.date === state.selectedDate);
+document.getElementById('pairNumber').value = Math.min(existing.length + 1, 6);
+document.getElementById('pairSubject').value = '';
+selectPairType('lecture');
+document.getElementById('pairLocation').value = '';
+document.getElementById('pairTopic').value = '';
+document.getElementById('pairHomework').value = '';
+document.getElementById('pairMakeUp').value = '';
+}
+document.getElementById('pairModal').classList.add('open');
+}
+function selectPairType(type) {
+document.getElementById('pairType').value = type;
+document.querySelectorAll('.type-opt').forEach(el => {
+el.classList.toggle('selected', el.dataset.type === type);
+});
+}
+function savePair() {
+const id = document.getElementById('editPairId').value;
+const subject = document.getElementById('pairSubject').value.trim();
+if (!subject) return alert('Введи название предмета');
+if (!state.subjects.includes(subject)) state.subjects.push(subject);
+const num = Number(document.getElementById('pairNumber').value);
+const b = PSU_BELLS[num] || { start: '08:00', end: '09:35' };
+const data = {
+date: state.selectedDate,
+number: num,
+customStart: b.start,
+customEnd: b.end,
+subject,
+type: document.getElementById('pairType').value,
+location: document.getElementById('pairLocation').value.trim(),
+topic: document.getElementById('pairTopic').value.trim(),
+homework: document.getElementById('pairHomework').value.trim(),
+makeUp: document.getElementById('pairMakeUp').value.trim()
+};
+if (id) {
+const idx = state.pairs.findIndex(p => p.id === id);
+state.pairs[idx] = { ...state.pairs[idx], ...data };
+} else {
+state.pairs.push({
+id: 'm_' + Date.now(),
+uid: null,
+skipped: false,
+workedOut: false,
+...data
+});
+}
+saveState();
+closeModal('pairModal');
+renderSchedule();
+}
+function closeModal(id) {
+document.getElementById(id).classList.remove('open');
+}
+function getSubjectStats(subjectName) {
+const all = state.pairs.filter(p => p.subject.toLowerCase() === subjectName.toLowerCase());
+const total = all.length;
+const skippedAll = all.filter(p => p.skipped);
+const lecSkipped = skippedAll.filter(p => p.type === 'lecture').length;
+const pracSkipped = skippedAll.filter(p => p.type === 'practice').length;
+const labSkipped = skippedAll.filter(p => p.type === 'lab').length;
+const totalSkipped = skippedAll.length;
+const attended = total - totalSkipped;
+const percent = total > 0 ? Math.round((attended / total) * 100) : 100;
+return { total, lecSkipped, pracSkipped, labSkipped, totalSkipped, percent };
+}
+function renderSubjectsOverview() {
+closeSubjectDetail();
+const allNames = new Set([...state.subjects, ...state.pairs.map(p => p.subject)]);
+state.subjects = Array.from(allNames).sort();
+saveState();
+const listEl = document.getElementById('subjectsList');
+if (!state.subjects.length) {
+listEl.innerHTML = <div class="empty-state">Предметов пока нет. Нажми «🔄 ЕТИС iCal» в шапке, и все твои дисциплины появятся автоматически!</div>;
+return;
+}
+listEl.innerHTML = state.subjects.map(subj => {
+const st = getSubjectStats(subj);
+const color = st.percent >= 75 ? '#34d399' : (st.percent >= 50 ? '#fbbf24' : '#f87171');
+return <div class="subject-card" data-subj="${escapeHtml(subj)}" onclick="openSubjectDetail(this.dataset.subj)"> <div style="padding-right:10px;"> <div style="font-size:15px; font-weight:700;">${escapeHtml(subj)}</div> <div style="font-size:12px; color:var(--muted); margin-top:3px;"> Пропусков: <b>${st.totalSkipped}</b> из ${st.total} пар </div> </div> <div style="text-align:right; flex-shrink:0;"> <div style="font-size:18px; font-weight:800; color:${color};">${st.percent}%</div> <div style="font-size:11px; color:var(--muted);">посещаемость</div> </div> </div>;
+}).join('');
+}
+function addSubjectPrompt() {
+const name = prompt('Название нового предмета:');
+if (name && name.trim()) {
+if (!state.subjects.includes(name.trim())) {
+state.subjects.push(name.trim());
+saveState();
+}
+renderSubjectsOverview();
+}
+}
+function openSubjectDetail(subjName) {
+currentSubjectDetail = subjName;
+document.getElementById('subjectsOverview').style.display = 'none';
+document.getElementById('subjectDetail').style.display = 'block';
+document.getElementById('detailSubjectTitle').textContent = subjName;
+const st = getSubjectStats(subjName);
+document.getElementById('detailAttendanceSummary').innerHTML =
+Посещаемость: <b style="color:#fff;">${st.percent}%</b> (посещено ${st.total - st.totalSkipped} из ${st.total} пар);
+document.getElementById('detailStatsGrid').innerHTML = <div class="stat-box" style="border-color: var(--lec-border);"> <div class="lbl" style="color: var(--lec-text);">🔴 Пропущено лекций</div> <div class="num">${st.lecSkipped}</div> </div> <div class="stat-box" style="border-color: var(--prac-border);"> <div class="lbl" style="color: var(--prac-text);">🔵 Пропущено практик</div> <div class="num">${st.pracSkipped}</div> </div> <div class="stat-box" style="border-color: var(--lab-border);"> <div class="lbl" style="color: var(--lab-text);">🟢 Пропущено лаб</div> <div class="num">${st.labSkipped}</div> </div> <div class="stat-box"> <div class="lbl">📊 Всего пропущено</div> <div class="num">${st.totalSkipped} <span style="font-size:13px; color:var(--muted); font-weight:600;">(${100 - st.percent}%)</span></div> </div>;
+loadSubjectFiles(subjName);
+}
+function closeSubjectDetail() {
+currentSubjectDetail = null;
+document.getElementById('subjectDetail').style.display = 'none';
+document.getElementById('subjectsOverview').style.display = 'block';
+}
+function handleFileUpload(event) {
+const files = Array.from(event.target.files);
+if (!files.length || !currentSubjectDetail || !db) return;
+files.forEach(file => {
+const reader = new FileReader();
+reader.onload = () => {
+const tx = db.transaction('files', 'readwrite');
+tx.objectStore('files').add({
+id: 'f_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+subject: currentSubjectDetail,
+kind: 'file',
+name: file.name,
+mime: file.type || 'application/octet-stream',
+size: file.size,
+dataUrl: reader.result,
+createdAt: Date.now()
+});
+tx.oncomplete = () => loadSubjectFiles(currentSubjectDetail);
+};
+reader.readAsDataURL(file);
+});
+event.target.value = '';
+}
+function openNoteModal() {
+document.getElementById('noteTitle').value = '';
+document.getElementById('noteContent').value = '';
+document.getElementById('noteModal').classList.add('open');
+}
+function saveTextNote() {
+const title = document.getElementById('noteTitle').value.trim();
+const content = document.getElementById('noteContent').value.trim();
+if (!title || !content) return alert('Заполни заголовок и текст');
+const tx = db.transaction('files', 'readwrite');
+tx.objectStore('files').add({
+id: 'n_' + Date.now(),
+subject: currentSubjectDetail,
+kind: 'note',
+name: title,
+content,
+createdAt: Date.now()
+});
+tx.oncomplete = () => {
+closeModal('noteModal');
+loadSubjectFiles(currentSubjectDetail);
+};
+}
+function loadSubjectFiles(subjName) {
+if (!db) return;
+const tx = db.transaction('files', 'readonly');
+const req = tx.objectStore('files').index('subject').getAll(subjName);
+req.onsuccess = () => {
+const items = req.result.sort((a, b) => b.createdAt - a.createdAt);
+const container = document.getElementById('subjectFilesList');
+if (!items.length) {
+container.innerHTML = <div class="empty-state">В папке этого предмета пока пусто.<br>Загрузи файлы (.docx, .png, .gif) или создай конспект.</div>;
+return;
+}
+container.innerHTML = items.map(item => {
+const ext = item.kind === 'note'
+? 'TXT'
+: (item.name.split('.').pop() || 'FILE').toUpperCase().slice(0, 5);
+const subText = item.kind === 'note' ? 'Текстовый конспект' : formatBytes(item.size);
+return <div class="file-item"> <div class="file-ext">${escapeHtml(ext)}</div> <div class="file-info" onclick="openFileItem('${item.id}')" style="cursor:pointer;"> <div class="file-name">${escapeHtml(item.name)}</div> <div class="file-size">${subText}</div> </div> <button class="btn" style="padding:6px 10px;" onclick="openFileItem('${item.id}')">Открыть</button> <button class="btn btn-danger" style="padding:6px 10px;" onclick="deleteFileItem('${item.id}')">🗑</button> </div>;
+}).join('');
+};
+}
+function openFileItem(id) {
+const tx = db.transaction('files', 'readonly');
+const req = tx.objectStore('files').get(id);
+req.onsuccess = () => {
+const item = req.result;
+if (!item) return;
+document.getElementById('previewTitle').textContent = item.name;
+const body = document.getElementById('previewBody');
+if (item.kind === 'note') {
+body.innerHTML = <div style="white-space:pre-wrap; background:var(--surface-2); padding:12px; border-radius:12px; font-size:14px;">${escapeHtml(item.content)}</div>;
+document.getElementById('previewModal').classList.add('open');
+} else if (item.mime.startsWith('image/')) {
+body.innerHTML = <img src="${item.dataUrl}" style="width:100%; border-radius:12px; display:block; margin-bottom:10px;" /> <a href="${item.dataUrl}" download="${escapeHtml(item.name)}" class="btn btn-primary btn-full" style="text-decoration:none;">Скачать файл</a>;
+document.getElementById('previewModal').classList.add('open');
+} else {
+const a = document.createElement('a');
+a.href = item.dataUrl;
+a.download = item.name;
+a.click();
+}
+};
+}
+function deleteFileItem(id) {
+if (!confirm('Удалить файл?')) return;
+const tx = db.transaction('files', 'readwrite');
+tx.objectStore('files').delete(id);
+tx.oncomplete = () => loadSubjectFiles(currentSubjectDetail);
+}
+function formatBytes(bytes) {
+if (!bytes) return '0 Б';
+const k = 1024;
+const sizes = ['Б', 'КБ', 'МБ', 'ГБ'];
+const i = Math.floor(Math.log(bytes) / Math.log(k));
+return parseFloat((bytes / Math.pow(k, i)).toFixed(1)) + ' ' + sizes[i];
+}
+function renderSkipsTab() {
+const skipped = state.pairs.filter(p => p.skipped).sort((a, b) => a.date.localeCompare(b.date));
+const el = document.getElementById('skipsList');
+if (!skipped.length) {
+el.innerHTML = <div class="empty-state">Пропущенных пар нет — ты образец посещаемости! 🎉</div>;
+return;
+}
+const tagMap = {
+lecture: 'Лекция',
+practice: 'Практика',
+lab: 'Лабораторная'
+};
+el.innerHTML = skipped.map(p => <div class="pair-card" style="${p.workedOut ? 'opacity:0.55;' : ''}"> <div class="pair-header"> <div class="pair-num-time">${p.date.split('-').reverse().join('.')} • ${p.number} пара</div> ${tagMap[p.type]} </div> <div class="pair-subject">${escapeHtml(p.subject)}</div> <div class="pair-meta"> <span><b>Тема:</b> ${escapeHtml(p.topic || 'Не указана')}</span> <span style="color:#fca5a5;"><b>Что отработать:</b> ${escapeHtml(p.makeUp || 'Узнать у одногруппников')}</span> </div> <div class="pair-actions"> <button class="btn ${p.workedOut ? 'btn-success' : 'btn-primary'}" style="flex:1;" onclick="toggleWorkedOut('${p.id}')"> ${p.workedOut ? '✅ Отработано' : 'Отметить как отработанное'} </button> </div> </div>).join('');
+}
+function toggleWorkedOut(id) {
+const p = state.pairs.find(x => x.id === id);
+if (!p) return;
+p.workedOut = !p.workedOut;
+saveState();
+renderSkipsTab();
+}
+function loadSettingsInputs() {
+document.getElementById('setIcalUrl').value = state.settings.icalUrl || '';
+document.getElementById('setPrepMins').value = state.settings.prepMins;
+document.getElementById('setCommuteMins').value = state.settings.commuteMins;
+}
+function saveSettings() {
+state.settings.icalUrl = document.getElementById('setIcalUrl').value.trim();
+state.settings.prepMins = Number(document.getElementById('setPrepMins').value) || 90;
+state.settings.commuteMins = Number(document.getElementById('setCommuteMins').value) || 30;
+saveState();
+}
+function exportBackup() {
+navigator.clipboard?.writeText(JSON.stringify(state));
+alert('Код сохранения скопирован в буфер обмена!');
+}
+function importBackup() {
+const code = prompt('Вставь код сохранения:');
+if (!code) return;
+try {
+state = JSON.parse(code);
+saveState();
+renderSchedule();
+alert('Данные восстановлены!');
+} catch (e) {
+alert('Ошибка: неверный формат кода.');
+}
+}
+function escapeHtml(str) {
+return String(str)
+.replace(/&/g, '&')
+.replace(/</g, '<')
+.replace(/>/g, '>')
+.replace(/"/g, '"');
+}
+renderSchedule();
+</script>
+</body>
+</html>
